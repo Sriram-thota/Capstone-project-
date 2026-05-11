@@ -1,12 +1,51 @@
 services:
-  selenium:
-    image: selenium/standalone-chrome:latest
+
+  selenium-hub:
+
+    image: selenium/hub:4.21.0
+
+    container_name: selenium-hub
+
+    restart: unless-stopped
 
     ports:
       - "4444:4444"
 
-    shm_size: 2gb
+    networks:
+      - selenium-grid
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4444/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  chrome:
+
+    image: selenium/node-chrome:4.21.0
+
+    shm_size: "2gb"
+
+    restart: unless-stopped
+
+    depends_on:
+      - selenium-hub
+
+    networks:
+      - selenium-grid
 
     environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+
+      # One session per node
       - SE_NODE_MAX_SESSIONS=1
       - SE_NODE_OVERRIDE_MAX_SESSIONS=true
+
+      # Stability
+      - SE_SESSION_REQUEST_TIMEOUT=300
+      - SE_SESSION_RETRY_INTERVAL=5
+
+networks:
+  selenium-grid:

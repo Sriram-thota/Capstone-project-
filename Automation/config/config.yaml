@@ -1,7 +1,3 @@
-# =============================================
-# ExpandTesting Notes App — Configuration File
-# =============================================
-
 app:
   ui_base_url: "https://practice.expandtesting.com/notes/app"
   api_base_url: "https://practice.expandtesting.com/notes/api"
